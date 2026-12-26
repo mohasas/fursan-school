@@ -561,7 +561,7 @@ function step(dt){
 function adapt(dt){if(!cur)return;var g=cur.ex*(inC(cam.position)?cur.ad:1);if(!expo||Math.abs(expo-g)<.002){if(expo!==g){expo=g;dirty=true;}}else{expo+=(g-expo)*(1-Math.exp(-dt*3));dirty=true;}}
 var last=0,nF=0,tF=0,slow=0;
 function frame(t){requestAnimationFrame(frame);var dt=Math.min(.05,(t-last)/1000||.016);last=t;gamepad(dt);step(dt);adapt(dt);doors();if(!calm&&level>0&&cam.position.distanceTo(flags[2].position)<120){flT.value+=dt;dirty=true;}if(!dirty){nF=0;tF=t;return;}dirty=false;draw();pins();drawMap();nF++;
- if(t-tF>1300){var fps=nF*1000/(t-tF);nF=0;tF=t;slow=fps<27&&!hold&&SET.q==='auto'&&!document.hidden?slow+1:0;if(slow>=2&&level>0){slow=0;setLevel(level-1);}}}
+ if(t-tF>1300){var fps=nF*1000/(t-tF);nF=0;tF=t;slow=fps<27&&fps>2.5&&!introOn&&!hold&&SET.q==='auto'&&!document.hidden?slow+1:0;if(slow>=2&&level>0){slow=0;setLevel(level-1);}}}
 addEventListener('resize',resize);cv.addEventListener('webglcontextlost',function(e){e.preventDefault();});cv.addEventListener('webglcontextrestored',function(){envs={};pm=new T.PMREMGenerator(R);setTime(now,true);resize();});
 
 // ================= التشغيل =================
