@@ -219,7 +219,7 @@ function material(n,baked,tag){
   if(gl)em='{float on=step(1.-lit*'+(n==='glassB'?'1.1':n==='glassD'?'0.':'.40')+',vR);float up=fract((wP.y-.3)/3.6);vec3 wc=mix(vec3(1.,.70,.40),vec3(1.,.90,.72),fract(vR*17.3));totalEmissiveRadiance+=on*wc*(.5+fract(vR*7.7)*.8)*(.4+.8*up);}';
   f=f.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+em);
   var neu='{vec3 ir=reflectedLight.indirectDiffuse/max(diffuseColor.rgb,vec3(.002));float il=dot(ir,vec3(.2126,.7152,.0722));reflectedLight.indirectDiffuse=diffuseColor.rgb*il*vec3(1.02,1.,.965);reflectedLight.indirectSpecular=mix(vec3(dot(reflectedLight.indirectSpecular,vec3(.33))),reflectedLight.indirectSpecular,.35)*'+(gl?'.75':'.5')+';}\n';
-  f=f.replace('#include <aomap_fragment>',(tag==='B'?neu:baked?'':'if(inC&&wP.y<11.5)'+neu)+'reflectedLight.indirectDiffuse*=amb;reflectedLight.indirectSpecular*=aoS;\n'+(baked?'if(NI>0.){vec3 q=texture2D(nlT,vL).rgb;reflectedLight.indirectDiffuse+=q*q*6.*NI*diffuseColor.rgb;}':'if(NI>0.)reflectedLight.indirectDiffuse+=vec3(1.,.82,.6)*(inC?.34:.08)*NI*diffuseColor.rgb;'));
+  f=f.replace('#include <aomap_fragment>',(tag==='B'?neu:baked?'':'if(inC&&wP.y<11.5)'+neu)+'reflectedLight.indirectDiffuse*=amb;reflectedLight.indirectSpecular*=aoS;\n'+(baked?'if(NI>0.){vec3 q=texture2D(nlT,vL).rgb;reflectedLight.indirectDiffuse+=q*q*'+(tag==='B'?'11.':'6.5')+'*NI*diffuseColor.rgb;}':'if(NI>0.)reflectedLight.indirectDiffuse+=vec3(1.,.82,.6)*(inC?.42:.08)*NI*diffuseColor.rgb;'));
   s.fragmentShader=f;};
  m.customProgramCacheKey=function(){return n+(baked?tag:'');};if(!gl2)m.extensions={derivatives:true};return m;
 }
