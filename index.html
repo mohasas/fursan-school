@@ -668,11 +668,11 @@ function walkStep(dt,fx,fz,yaw,pit){var l=Math.hypot(fx,fz);if(l>1){fx/=l;fz/=l;
  if(!fly){var gy=ground(w.p)+EYE;if(up&&!w.air){w.vy=4.3;w.air=true;}if(!w.air&&w.p.y-gy>.7){w.air=true;w.vy=0;}if(w.air){w.vy-=12.5*dt;w.p.y+=w.vy*dt;if(w.p.y<=gy&&w.vy<0){w.p.y=gy;w.air=false;w.vy=0;}dirty=true;}else if(Math.abs(gy-w.p.y)>.001){w.p.y+=(gy-w.p.y)*(1-Math.exp(-dt*13));dirty=true;}}}
 function adapt(dt){if(!cur)return;var g=cur.ex*(inC(cam.position)?cur.ad:1);if(!expo||Math.abs(expo-g)<.002){if(expo!==g){expo=g;dirty=true;}}else{expo+=(g-expo)*(1-Math.exp(-dt*3));dirty=true;}}
 var last=0,nF=0,tF=0,slow=0,miniT=0;
-function frame(t,xf){var dt=Math.min(.05,(t-last)/1000||.016);last=t;if(VR.on){vrStep(dt);narrStep(dt);adaptVR();U.tm.value+=dt;flT.value+=dt;sounds(dt);R.info.reset();R.toneMappingExposure=expo;R.render(S,cam);return;}
+var fS=0,warm=0;function frame(t,xf){var gap=t-last,dt=Math.min(.05,gap/1000||.016);last=t;if(VR.on){vrStep(dt);narrStep(dt);adaptVR();U.tm.value+=dt;flT.value+=dt;sounds(dt);R.info.reset();R.toneMappingExposure=expo;R.render(S,cam);return;}
  if(document.hidden)return;gamepad(dt);step(dt);adapt(dt);doors();narrStep(dt);sounds(dt);if(MAP.on&&!MAP.d3)return;
  if(!calm&&level>0){U.tm.value+=dt;flT.value+=dt;dirty=true;}
- if(!dirty){nF=0;tF=t;return;}dirty=false;draw();pins();if(MAP.d3)drawBig();else if(!introOn)drawMap();nF++;
- if(t-tF>1000){var fps=nF*1000/(t-tF);__t.fps=fps;nF=0;tF=t;slow=fps<42&&fps>4&&!introOn&&!hold&&SET.q==='auto'?slow+1:0;if(slow>=2){slow=0;if(resK>.8){resK=.78;resize();}else if(level>0){resK=1;setLevel(level-1);}}}}
+ if(!dirty){nF=0;fS=0;tF=t;return;}dirty=false;draw();pins();if(MAP.d3)drawBig();else if(!introOn)drawMap();if(gap<250){nF++;fS+=gap;}
+ if(fS>1000){var fps=nF*1000/fS;__t.fps=fps;nF=0;fS=0;warm=introOn?0:warm+1;slow=fps<42&&warm>4&&!hold&&SET.q==='auto'?slow+1:0;if(slow>=2){slow=0;if(resK>.8){resK=.78;resize();}else if(level>0){resK=1;setLevel(level-1);}}}}
 addEventListener('resize',function(){resize();if(MAP.on)setTimeout(drawBig,30);else if(!introOn){clearTimeout(miniT);miniT=setTimeout(miniSnap,300);}});cv.addEventListener('webglcontextlost',function(e){e.preventDefault();});cv.addEventListener('webglcontextrestored',function(){envs={};pm=new T.PMREMGenerator(R);setTime(now,true);postKey='';resize();});
 
 // ================= التشغيل =================
@@ -684,7 +684,7 @@ wait(60).then(function(){pDet=detail();var z=fflate.inflateSync(b64('d-geo')),n=
 .then(function(){return texture('d-dayB',small?2048:4096);}).then(function(t){U.dayB.value=t;progress(.62);return wait();})
 .then(function(){return Promise.all([texture('d-nlA',small?1024:2048),texture('d-nlB',small?1024:2048)]);}).then(function(t){U.nlA.value=t[0];U.nlB.value=t[1];progress(.74);return wait();})
 .then(function(){var ss=small?2048:Math.min(4096,maxT);sun.shadow.mapSize.set(ss,ss);if(SET.q!=='auto')level=+SET.q;var p=pose(0);setOrb(p[1],p[2]);snapOrb();mode='orbit';if(!hold){envFor('night');envFor('golden');}setTime('day',true);modeUI();apply();setLevel(level);applyTime(cur);adapt(0);progress(.84);return wait();})
-.then(function(){draw();progress(.95);return wait();}).then(function(){tents.forEach(function(t){t.visible=SET.tents;});miniSnap();draw();muteUI();qualUI();playerUI();vrInit();progress(1);ready=true;last=tF=performance.now();R.setAnimationLoop(frame);if(hold&&!/intro/.test(Q))finish();else gate();
+  .then(function(){R.compile(S,cam);draw();progress(.95);return wait();}).then(function(){tents.forEach(function(t){t.visible=SET.tents;});miniSnap();draw();muteUI();qualUI();playerUI();vrInit();progress(1);ready=true;last=tF=performance.now();R.setAnimationLoop(frame);if(hold&&!/intro/.test(Q))finish();else gate();
 }).catch(function(e){window.onerror((e&&e.stack)||e,'',0);});
 window.__t={setMode:setMode,setTime:function(t){setTime(t,true);},X:X,w:w,cam:cam,collide:collide,ground:ground,keys:keys,setLevel:setLevel,useDoor:useDoor,startTour:startTour,endTour:endTour,visit:visit,N:N,MAP:MAP,openMap:openMap,set3:set3,closeMap:closeMap,VR:VR,R:R,S:S,BX:BX,rayBox:rayBox,route:route,pose:pose,P:P,film:function(){return film;},enter:function(){playIntro();},goto:function(i){var q=pose(i);setMode(q[0],q[1],q[2],true);},k:function(q,v){keys[q]=v;},state:function(){return{intro:introOn,mode:mode,anim:!!anim||!!trans||$('fade').classList.contains('on'),level:level,post:postOn,n:N.on,door:doorTo&&doorTo[8],tris:R.info.render.triangles,calls:R.info.render.calls};}};
 })();
