@@ -31,5 +31,8 @@ elif need:
 else: print('كل الأصوات محدثة')
 if '--dry' not in sys.argv:
     json.dump(man, open(P('audio', 'manifest.json'), 'w'))
+    tm = json.load(open(P('audio', 'timing.json'), encoding='utf-8')) if os.path.exists(P('audio', 'timing.json')) else {}
+    for p in places:   # توقيت الكلمات للتعليق المكتوب، لو كان لنفس النص
+        if tm.get(p['id'], {}).get('text') == p['text']: p['tm'] = tm[p['id']]['tm']
     out = [dict(p, src='audio/%s.mp3?v=%s' % (p['id'], man[p['id']])) if man.get(p['id']) == sig(p['text']) and os.path.exists(P('audio', p['id'] + '.mp3')) else p for p in places]
     open(P('places.js'), 'w', encoding='utf-8').write('window.PLACES=' + json.dumps(out, ensure_ascii=False) + ';\n')
